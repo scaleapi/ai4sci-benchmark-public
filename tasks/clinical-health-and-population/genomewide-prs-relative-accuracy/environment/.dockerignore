@@ -1,0 +1,8 @@
+*
+!Dockerfile
+!requirements.lock
+!workspace/
+!workspace/input/
+!workspace/input/**
+!workspace/selfcheck.py
+!workspace/study_contract.md

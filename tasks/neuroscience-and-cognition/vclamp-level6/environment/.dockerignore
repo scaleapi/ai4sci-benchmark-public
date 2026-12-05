@@ -1,0 +1,2 @@
+# Keep the hidden cell out of the agent image's build context.
+cell/

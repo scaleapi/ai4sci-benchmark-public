@@ -1,0 +1,2 @@
+# Files intentionally copied into the solver image by environment/Dockerfile.
+workspace

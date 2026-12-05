@@ -1,0 +1,24 @@
+Creative Commons Attribution 4.0 International (CC BY 4.0)
+
+Copyright 2026 Scale AI
+
+This license applies to the benchmark content in this repository: task
+instructions, task metadata (task.toml, tasks/manifest.json), data files
+authored for the benchmark, documentation and figures (assets/).
+
+You are free to:
+
+- Share: copy and redistribute the material in any medium or format
+- Adapt: remix, transform, and build upon the material for any purpose,
+  even commercially
+
+Under the following terms:
+
+- Attribution: you must give appropriate credit, provide a link to the
+  license, and indicate if changes were made.
+
+Third-party data included in task folders (published datasets, papers,
+supplements and web pages) remain under their original licenses, as stated
+in each task's attribution and source files.
+
+Full legal code: https://creativecommons.org/licenses/by/4.0/legalcode

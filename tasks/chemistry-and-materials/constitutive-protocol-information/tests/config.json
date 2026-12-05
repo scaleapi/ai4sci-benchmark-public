@@ -1,0 +1,7 @@
+{
+  "kind": "rheometry-tts",
+  "name": "constitutive-protocol-information",
+  "version": "0.4.1",
+  "status": "frozen",
+  "min_mean_improvement_log10": 0.012
+}

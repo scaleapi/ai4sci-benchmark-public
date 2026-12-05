@@ -1,0 +1,9 @@
+*
+!Dockerfile
+!requirements.lock
+!workspace/
+!workspace/input/
+!workspace/input/**
+!workspace/sources/
+!workspace/sources/**
+!workspace/selfcheck.py

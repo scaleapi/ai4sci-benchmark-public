@@ -1,0 +1,4 @@
+# Harbor builds the agent image from environment/; only these entries are copied into it.
+qecbench
+PROOFS.md
+data

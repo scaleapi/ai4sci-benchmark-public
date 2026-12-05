@@ -1,0 +1,7 @@
+{
+  "entrypoint": "tests/test.sh",
+  "reward_path": "/logs/verifier/reward.txt",
+  "result_path": "/logs/verifier/result.json",
+  "reward_min": 0.0,
+  "reward_max": 1.0
+}

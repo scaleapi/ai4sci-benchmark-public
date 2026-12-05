@@ -1,0 +1,8 @@
+{
+  "endpoints": [
+    "asthma",
+    "copd",
+    "glgc_hdl_european"
+  ],
+  "schema_version": "1.0.0"
+}

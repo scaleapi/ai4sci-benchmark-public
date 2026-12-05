@@ -1,0 +1,4 @@
+requirements.lock
+workspace/input
+workspace/selfcheck.py
+workspace/study_contract.md
