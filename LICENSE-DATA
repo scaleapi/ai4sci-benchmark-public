@@ -1,10 +1,12 @@
 Creative Commons Attribution 4.0 International (CC BY 4.0)
 
-Copyright 2026 Scale AI
+Copyright 2026 Scale AI, Inc.
 
 This license applies to the benchmark content in this repository: task
 instructions, task metadata (task.toml, tasks/manifest.json), data files
-authored for the benchmark, documentation and figures (assets/).
+authored for the benchmark, documentation and figures (assets/). It does not cover
+the Scale name and logo or the collaborator logos in assets/brand/, which are
+trademarks of their owners and are not licensed for reuse.
 
 You are free to:
 
