@@ -1,0 +1,4 @@
+requirements.lock
+workspace/input
+workspace/selfcheck.py
+workspace/DATA_DICTIONARY.md

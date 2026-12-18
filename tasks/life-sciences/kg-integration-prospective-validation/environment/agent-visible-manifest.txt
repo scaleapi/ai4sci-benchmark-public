@@ -1,0 +1,3 @@
+# Files deliberately copied or fetched into the solver image.
+data
+data_contract.md

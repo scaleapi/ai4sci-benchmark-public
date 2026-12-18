@@ -1,0 +1,4 @@
+{
+ "zip_url": "https://dataverse.harvard.edu/api/access/datafile/6154020",
+ "string_embeddings_url": "https://raw.githubusercontent.com/RasmussenLab/SLIM/5a7e9ade5d0a6b6331e6dbc81181450605047bcc/data/gene_string_embeddings.v0.3.h5"
+}

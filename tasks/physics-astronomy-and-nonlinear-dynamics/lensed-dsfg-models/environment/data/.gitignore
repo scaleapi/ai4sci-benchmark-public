@@ -1,0 +1,4 @@
+# The ALMA image products (625 files, about 0.65 GB) are not committed; see ../../VALIDATION.md (data) for the EFS path and hashes.
+*.fits
+*.fits.gz
+*README.txt

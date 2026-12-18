@@ -1,0 +1,2 @@
+# Harbor builds the agent image from environment/; only these entries are copied into it.
+workspace
