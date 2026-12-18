@@ -1,0 +1,63 @@
+{
+ "retrieved_utc": "2026-11-12",
+ "licence": "US federal government works (EPA AQS, NOAA NCEI GHCN-Daily, US Census Bureau, CDC PLACES): public domain in the United States; cite the agencies.",
+ "acs_5year_releases": {
+  "2021": {
+   "period": "2017-2021",
+   "public_release_date": "2022-12-08"
+  },
+  "2022": {
+   "period": "2018-2022",
+   "public_release_date": "2023-12-07"
+  },
+  "2023": {
+   "period": "2019-2023",
+   "public_release_date": "2024-12-12"
+  }
+ },
+ "sources": {
+  "aqs": "EPA Air Quality System pre-generated daily summary files https://aqs.epa.gov/aqsweb/airdata/download_files.html (parameters 88101 PM2.5 FRM/FEM, 44201 ozone, 42602 NO2); rows restricted to monitors within 60 km of an in-scope ZCTA internal point",
+  "ghcn": "NOAA NCEI GHCN-Daily by_year files https://www.ncei.noaa.gov/pub/data/ghcn/daily/by_year/ ; rows restricted to TMAX, TMIN, PRCP at a fixed subset of stations within 50 km of an in-scope ZCTA internal point; station list and readme from the same directory",
+  "acs": "US Census Bureau ACS 5-year table-based summary files https://www2.census.gov/programs-surveys/acs/summary_file/ ; ZCTA rows only (summary level 860)",
+  "geography": "US Census Bureau 2020 ZCTA gazetteer and 2020 ZCTA relationship files https://www2.census.gov/geo/docs/maps-data/data/",
+  "places": "CDC PLACES ZCTA data (GIS-friendly format), releases 2020-2024, https://data.cdc.gov ; model-based small-area estimates (percent of adults)"
+ },
+ "notes": [
+  "Rows are subsets of the official files; columns and values are unchanged except that geographic identifiers may be recoded consistently across all files of a data directory.",
+  "A record's observation date is the date it describes; ACS releases become available on their public release date."
+ ],
+ "places_releases": {
+  "2020": {
+   "dataset": "PLACES: ZCTA Data (GIS Friendly Format), 2020 release",
+   "source_url": "https://data.cdc.gov/api/views/bdsk-unrd/rows.csv?accessType=DOWNLOAD",
+   "publication_date_field": "2023-07-19"
+  },
+  "2021": {
+   "dataset": "PLACES: ZCTA Data (GIS Friendly Format), 2021 release",
+   "source_url": "https://data.cdc.gov/api/views/9xb7-9z99/rows.csv?accessType=DOWNLOAD",
+   "publication_date_field": "2022-10-11"
+  },
+  "2022": {
+   "dataset": "PLACES: ZCTA Data (GIS Friendly Format), 2022 release",
+   "source_url": "https://data.cdc.gov/api/views/c76y-7pzg/rows.csv?accessType=DOWNLOAD",
+   "publication_date_field": "2023-06-15"
+  },
+  "2023": {
+   "dataset": "PLACES: ZCTA Data (GIS Friendly Format), 2023 release",
+   "source_url": "https://data.cdc.gov/api/views/c7b2-4ecy/rows.csv?accessType=DOWNLOAD",
+   "publication_date_field": "2024-07-15"
+  },
+  "2024": {
+   "dataset": "PLACES: ZCTA Data (GIS Friendly Format), 2024 release",
+   "source_url": "https://data.cdc.gov/api/views/6jwg-4k37/rows.csv?accessType=DOWNLOAD",
+   "publication_date_field": "2025-12-04"
+  }
+ },
+ "additional_sources_0_2_0": {
+  "aqs_parameter_codes": "https://aqs.epa.gov/aqsweb/documents/codetables/parameters.csv",
+  "storm_events": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/ (details and locations files; the c-date in each name is the file's creation date)",
+  "storm_events_format": "https://www.ncei.noaa.gov/pub/data/swdi/stormevents/csvfiles/Storm-Data-Bulk-csv-Format.pdf",
+  "nws_zone_county": "https://www.weather.gov/source/gis/Shapefiles/County/bp05mr24.dbx",
+  "ghcn_humidity": "GHCN-Daily elements RHAV, RHMN, RHMX (percent) and ADPT (tenths of degrees C), see ghcn/readme.txt"
+ }
+}

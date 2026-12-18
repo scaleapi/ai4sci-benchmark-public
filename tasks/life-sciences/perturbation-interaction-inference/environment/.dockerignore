@@ -1,0 +1,7 @@
+__pycache__
+*.pyc
+.DS_Store
+workspace/data/cells_train.h5ad
+workspace/data/cells_development.h5ad
+workspace/data/gene_features/go_graph.csv
+workspace/data/gene_features/string_node2vec_v0.3.h5

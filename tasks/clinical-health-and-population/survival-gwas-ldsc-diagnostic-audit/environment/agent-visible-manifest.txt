@@ -1,0 +1,2 @@
+# Relative build-context paths intentionally shipped in the agent image.
+workspace

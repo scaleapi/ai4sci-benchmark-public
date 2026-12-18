@@ -1,0 +1,2 @@
+# Build-context paths copied into the agent image (environment/Dockerfile: COPY data/ /workspace/data/).
+data

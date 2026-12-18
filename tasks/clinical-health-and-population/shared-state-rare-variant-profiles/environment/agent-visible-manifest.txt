@@ -1,0 +1,3 @@
+workspace/model_spec.md
+workspace/input_contract.md
+workspace/data

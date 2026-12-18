@@ -1,0 +1,8 @@
+*
+!Dockerfile
+!requirements.lock
+!workspace/
+!workspace/input/
+!workspace/input/**
+!workspace/selfcheck.py
+!workspace/DATA_DICTIONARY.md

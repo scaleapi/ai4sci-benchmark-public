@@ -1,0 +1,5 @@
+NWS public forecast zone / county correlation file (bp05mr24.dbx), from
+https://www.weather.gov/gis/ZoneCounty (file bp05mr24.dbx, effective 2024-03-05). Pipe-delimited, no header.
+Columns: STATE (2-letter abbreviation) | ZONE (3-digit public forecast zone number) | CWA (forecast office)
+| NAME (zone name) | STATE_ZONE | COUNTY (county name) | FIPS (5-digit county code) | TIME_ZONE | FE_AREA
+| LAT | LON. A zone that spans several counties has one row per county.

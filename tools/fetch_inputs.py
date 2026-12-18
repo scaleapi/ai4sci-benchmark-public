@@ -10,17 +10,21 @@ gated dataset), describes inputs of one task folder:
      "sources": [{"name": "...", "url": "...", "sha256": "..."}],
      "prepare": "tools/inputs/<task>/prepare.py",
      "manual":  [{"path": "...", "sha256": "...", "source": "...", "how": "..."}]}
+               (an entry without "sha256" is not byte-checked, e.g. a paper cited by DOI: the current version is
+               accepted; if it carries "measured_sha256", a copy that differs is reported as "unverified")
 
 files    are downloaded directly (with one optional step) and placed at their path in the task folder;
 sources  are downloaded into tools/.cache/<task>/ (shared by the task's lists), then `prepare` builds the task files from them
          (`python3 <prepare> --task-dir <task folder> --cache <cache folder>`); its outputs are listed in files
          without a url. prepare is skipped when all of its outputs already verify, and is not run when a source
-         is missing or differs;
+         is missing or differs (a list without sources runs prepare once its manual files are all in place);
 manual   are files the user downloads from the named source (paywalled, rate-limited or drifting sources);
          the script only checks them and prints where to get each missing one.
 
-Every file is checked against its sha256. A mismatch means the source differs from the version the benchmark was
-measured on, and the task's own build-time checks would stop on it too.
+Every file with a sha256 is checked against it. A mismatch means the source differs from the version the benchmark was
+measured on, and the task's own build-time checks would stop on it too. Entries without a sha256 are not byte-checked
+(for example papers cited by DOI, whose current rendering may differ in format from the measured copy); when a
+"measured_sha256" is given, a differing copy is reported as "unverified (differs from the measured copy)".
 
 Usage (from the repository root):
     python3 tools/fetch_inputs.py --all
@@ -30,6 +34,7 @@ import argparse
 import bz2
 import gzip
 import hashlib
+import http.client
 import io
 import json
 import lzma
@@ -48,6 +53,13 @@ CACHE = ROOT / "tools" / ".cache"
 UA = {"User-Agent": "curl/8 (ai4sci-bench fetch_inputs)"}
 
 
+def unpinned_status(path, entry):
+    """Status of an existing file whose entry has no sha256 (not byte-checked, e.g. a paper cited by DOI)."""
+    if entry.get("measured_sha256") and sha256_file(path) != entry["measured_sha256"]:
+        return "unverified (differs from the measured copy)"
+    return "present"
+
+
 def sha256_file(p):
     h = hashlib.sha256()
     with open(p, "rb") as f:
@@ -56,13 +68,26 @@ def sha256_file(p):
     return h.hexdigest()
 
 
+class IncompleteDownload(OSError):
+    pass
+
+
+def check_length(r, n):
+    """A connection that closes early ends the read without an error; compare with the announced size."""
+    size = r.headers.get("Content-Length")
+    if size is not None and n != int(size):
+        raise IncompleteDownload(f"received {n} of {size} bytes, the connection closed early; run the tool again")
+
+
 def download(url, attempts=4):
     last = None
     for i in range(attempts):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers=UA), timeout=600) as r:
-                return r.read()
-        except OSError as e:
+                data = r.read()
+                check_length(r, len(data))
+                return data
+        except (OSError, http.client.HTTPException) as e:
             last = e
             time.sleep(5 * (i + 1))
     raise last
@@ -111,18 +136,57 @@ def fetch_direct(task_dir, entry, archive_cache):
     return "downloaded" if place(out, data, entry["sha256"]) else "FAILED (hash mismatch: the source differs)"
 
 
+def download_to(url, dest, attempts=4, resume_ok=True):
+    """Stream url to dest in 1 MiB blocks (sources can be many GB) and return the sha256 of the file.
+
+    A partial dest left by a broken connection (this run or an earlier one) is resumed with an HTTP Range request when
+    the server supports it; otherwise the download starts again from the beginning. The caller checks the sha256.
+    With resume_ok=False (sources without a pinned sha256) a partial dest is discarded and never resumed."""
+    last = None
+    for i in range(attempts):
+        try:
+            if not resume_ok:
+                dest.unlink(missing_ok=True)
+            have = dest.stat().st_size if dest.exists() else 0
+            headers = dict(UA, Range=f"bytes={have}-") if have else UA
+            with urllib.request.urlopen(urllib.request.Request(url, headers=headers), timeout=600) as r:
+                resume = have and r.status == 206 and (r.headers.get("Content-Range") or "").startswith(f"bytes {have}-")
+                if r.status == 206 and not resume:  # a partial body that does not continue dest; start again
+                    dest.unlink(missing_ok=True)
+                    raise http.client.HTTPException(f"unexpected partial response {r.headers.get('Content-Range')!r}")
+                n = 0
+                with open(dest, "ab" if resume else "wb") as f:
+                    for block in iter(lambda: r.read(1 << 20), b""):
+                        f.write(block)
+                        n += len(block)
+                check_length(r, n)
+            return sha256_file(dest)
+        except urllib.error.HTTPError as e:
+            if e.code == 416:  # the partial file is not a prefix the server can continue; start again
+                dest.unlink(missing_ok=True)
+            last = e
+            time.sleep(5 * (i + 1))
+        except (OSError, http.client.HTTPException) as e:
+            last = e
+            time.sleep(5 * (i + 1))
+    raise last
+
+
 def fetch_source(cache, src):
     out = cache / src["name"]
     if out.exists() and (not src.get("sha256") or sha256_file(out) == src["sha256"]):
         return "present"
-    try:
-        data = download(src["url"])
-    except Exception as e:
-        return f"FAILED ({type(e).__name__}: {e})"
-    if src.get("sha256") and hashlib.sha256(data).hexdigest() != src["sha256"]:
-        return "FAILED (hash mismatch: the source differs)"
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_bytes(data)
+    tmp = out.with_name(out.name + ".part")
+    try:
+        got = download_to(src["url"], tmp, resume_ok=bool(src.get("sha256")))
+    except Exception as e:
+        # keep a partial download so that running the tool again resumes it; the sha256 check still decides
+        return f"FAILED ({type(e).__name__}: {e})"
+    if src.get("sha256") and got != src["sha256"]:
+        tmp.unlink(missing_ok=True)
+        return "FAILED (hash mismatch: the source differs)"
+    tmp.replace(out)
     return "downloaded"
 
 
@@ -135,8 +199,14 @@ def run_list(lst, workers):
     def tally(status, what):
         key = status.split(" ")[0]
         counts[key] = counts.get(key, 0) + 1
-        if key in ("FAILED", "MISSING"):
+        if key in ("FAILED", "MISSING", "unverified"):
             problems.append(f"{what}: {status}")
+
+    def prepare_failed(rc):
+        # a prepare that reads a manual file stops when it is missing; say so next to the exit code
+        absent = [m for m in spec.get("manual", []) if m.get("sha256") and not (task_dir / m["path"]).exists()]
+        hint = f"; {len(absent)} manual file(s) listed below are missing, place them and run again" if absent else ""
+        tally(f"FAILED (prepare exited {rc}{hint})", spec["prepare"])
 
     direct = [e for e in spec.get("files", []) if e.get("url")]
     archive_cache = {}
@@ -144,7 +214,15 @@ def run_list(lst, workers):
         for e, status in zip(direct, pool.map(lambda e: fetch_direct(task_dir, e, archive_cache), direct)):
             tally(status, e["path"])
     prepared = [e for e in spec.get("files", []) if not e.get("url")]
-    done = bool(prepared) and all((task_dir / e["path"]).exists() and sha256_file(task_dir / e["path"]) == e["sha256"] for e in prepared)
+    done = bool(prepared) and all((task_dir / e["path"]).exists() and (not e.get("sha256") or sha256_file(task_dir / e["path"]) == e["sha256"]) for e in prepared)
+    if spec.get("prepare") and not spec.get("sources") and not done:
+        # a prepare that reads only manual files runs once all of them are in place and verify
+        if all((task_dir / m["path"]).exists() and (not m.get("sha256") or sha256_file(task_dir / m["path"]) == m["sha256"])
+               for m in spec.get("manual", [])):
+            r = subprocess.run([sys.executable, str(ROOT / spec["prepare"]), "--task-dir", str(task_dir),
+                                "--cache", str(CACHE / name.split(".")[0])])
+            if r.returncode:
+                prepare_failed(r.returncode)
     if spec.get("sources") and not done:
         cache = CACHE / name.split(".")[0]
         sources_ok = True
@@ -160,14 +238,19 @@ def run_list(lst, workers):
             r = subprocess.run([sys.executable, str(ROOT / spec["prepare"]), "--task-dir", str(task_dir),
                                 "--cache", str(cache)])
             if r.returncode:
-                tally(f"FAILED (prepare exited {r.returncode})", spec["prepare"])
+                prepare_failed(r.returncode)
     for e in prepared:
         out = task_dir / e["path"]
+        if out.exists() and not e.get("sha256"):
+            tally(unpinned_status(out, e), e["path"])
+            continue
         ok = out.exists() and sha256_file(out) == e["sha256"]
         tally("prepared" if ok else "FAILED (prepared file missing or differs)", e["path"])
     for m in spec.get("manual", []):
         out = task_dir / m["path"]
-        if out.exists() and sha256_file(out) == m["sha256"]:
+        if out.exists() and not m.get("sha256"):
+            tally(unpinned_status(out, m), m["path"])
+        elif out.exists() and sha256_file(out) == m["sha256"]:
             tally("present", m["path"])
         else:
             tally(f"MISSING (download it yourself: {m.get('source', '')}; {m.get('how', '')})", m["path"])

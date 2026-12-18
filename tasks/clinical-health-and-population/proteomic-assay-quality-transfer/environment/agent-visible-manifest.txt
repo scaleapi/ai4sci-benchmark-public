@@ -1,0 +1,3 @@
+# Build-context paths copied into the agent image (environment/Dockerfile).
+data
+study_contract.md

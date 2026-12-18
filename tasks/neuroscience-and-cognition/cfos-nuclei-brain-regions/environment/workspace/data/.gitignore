@@ -1,0 +1,2 @@
+# The 0.29 GB of images are not in git; extract the authors' archive here before building (see Dockerfile).
+images/
