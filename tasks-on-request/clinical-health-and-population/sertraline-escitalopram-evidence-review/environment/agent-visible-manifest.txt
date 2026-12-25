@@ -1,0 +1,2 @@
+# Files deliberately copied into the solver image.
+workspace

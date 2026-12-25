@@ -1,0 +1,5 @@
+# Files deliberately copied into the solver image (committed), plus the staged sources listed in stage_sources.json.
+data
+stage_sources.json
+stage.py
+study_contract.md

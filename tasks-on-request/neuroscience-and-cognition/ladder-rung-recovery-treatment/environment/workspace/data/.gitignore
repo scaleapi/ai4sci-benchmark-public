@@ -1,0 +1,2 @@
+# The 0.83 GB of videos are not in git; extract the authors' archive here before building (see Dockerfile).
+videos/
