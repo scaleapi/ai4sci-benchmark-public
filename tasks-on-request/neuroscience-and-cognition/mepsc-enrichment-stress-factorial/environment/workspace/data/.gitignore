@@ -1,0 +1,3 @@
+# The 15.7 GB simulated bank is not in git; extract the authors' archive here before building (see Dockerfile).
+experiments/
+dev/
